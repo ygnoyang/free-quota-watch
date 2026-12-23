@@ -116,10 +116,22 @@ def _ensure_std_streams():
 
     桌面模式用 pythonw 启动后没有控制台，serve 里的 print（含 flush=True）以及
     argparse 的错误输出都不能依赖真实终端；这里在入口处统一兜底，CLI 行为不变。
+
+    另：Windows 英文环境/CI 重定向时 stdout 默认 cp1252，中文 print 会抛
+    UnicodeEncodeError（GitHub Actions windows-latest 实测）；统一切 UTF-8，
+    errors="replace" 兜底，绝不因控制台编码崩掉命令本身。
     """
     for name in ("stdout", "stderr"):
-        if getattr(sys, name, None) is None:
+        stream = getattr(sys, name, None)
+        if stream is None:
             setattr(sys, name, _NullStream())
+            continue
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass  # 已关闭/被替换的流不强求，print 自身的错误不掩盖业务错误
 
 
 class SyncError(Exception):

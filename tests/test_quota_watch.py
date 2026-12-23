@@ -2325,5 +2325,24 @@ class TestDefaultCommand(unittest.TestCase):
         browser_mock.assert_called_once_with("http://127.0.0.1:8765/")
 
 
+class TestStdioEncoding(unittest.TestCase):
+    """回归：Windows 英文环境/CI 的 cp1252 stdout 上中文 print 曾崩
+    UnicodeEncodeError（GitHub Actions windows-latest 第 5 步实测）。"""
+
+    def test_cp1252_stdout_reconfigured_to_utf8(self):
+        buf_out, buf_err = io.BytesIO(), io.BytesIO()
+        fake_out = io.TextIOWrapper(buf_out, encoding="cp1252")
+        fake_err = io.TextIOWrapper(buf_err, encoding="cp1252")
+        with patch.object(sys, "stdout", fake_out), \
+             patch.object(sys, "stderr", fake_err):
+            qw._ensure_std_streams()
+            print("已生成报告")
+            print("同步失败", file=sys.stderr)
+            fake_out.flush()
+            fake_err.flush()
+        self.assertIn("已生成报告", buf_out.getvalue().decode("utf-8"))
+        self.assertIn("同步失败", buf_err.getvalue().decode("utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
