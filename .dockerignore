@@ -1,0 +1,27 @@
+# 内部调研与简报，绝不进镜像
+team/
+BRIEF.md
+
+# 本地密钥与状态（绝不进镜像）
+config.local.json
+state.json
+admin.json
+data/
+
+# 生成的报告
+report.md
+report.html
+
+# Python 缓存与测试
+__pycache__/
+*.py[cod]
+tests/
+
+# Git / 编辑器 / 桌面启动器 / 打包产物
+.git/
+.gitignore
+*.bat
+*.command
+*.service
+*.spec
+*.zip
