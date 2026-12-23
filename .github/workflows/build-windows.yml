@@ -1,0 +1,65 @@
+# Windows 便携版自动打包并发布 v1.0.0 Release（幂等：Release 已存在则不重复创建）。
+name: 打包 Windows 便携版并发布 Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装 PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: 打包前跑测试
+        run: python -m unittest discover -s tests
+
+      - name: PyInstaller 打单文件 exe
+        run: pyinstaller quota_watch.spec --noconfirm --clean
+
+      - name: 组装便携 zip
+        shell: pwsh
+        run: |
+          $stage = "dist\免费AI额度巡检台"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "dist\免费AI额度巡检台.exe" -Destination "$stage\启动巡检台.exe"
+          Copy-Item "config.example.json" -Destination $stage
+          Set-Content -Path "$stage\state.json" -Value '{"claimed": {}}' -Encoding ascii -NoNewline
+          Copy-Item "README.md" -Destination $stage
+          Copy-Item "LICENSE" -Destination $stage
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\free-quota-watch-v1.0.0-windows.zip" -Force
+
+      - name: 上传 zip 制品
+        uses: actions/upload-artifact@v4
+        with:
+          name: free-quota-watch-v1.0.0-windows
+          path: dist/free-quota-watch-v1.0.0-windows.zip
+          if-no-files-found: error
+
+      - name: 创建 v1.0.0 Release 并挂附件（幂等）
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.0.0 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release v1.0.0 已存在，跳过创建"
+            exit 0
+          }
+          gh release create v1.0.0 "dist\free-quota-watch-v1.0.0-windows.zip" --title "免费 AI 额度巡检台 v1.0.0（首发）" --notes-file RELEASE-NOTES.md
