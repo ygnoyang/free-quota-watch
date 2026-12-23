@@ -1912,8 +1912,10 @@ class TestNasMode(unittest.TestCase):
                                local_config="config.local.json", state="state.json")
         cfg, local, state = qw._serve_paths(args, nas=True, data_dir="/data")
         self.assertEqual(cfg, "config.example.json")
-        self.assertEqual(local, "/data/config.local.json")
-        self.assertEqual(state, "/data/state.json")
+        # 用 os.path.join 构造期望值：Windows 分隔符是反斜杠，
+        # 写死 "/data/..." 在 windows-latest CI 上必挂（ntpath 实证）
+        self.assertEqual(local, os.path.join("/data", "config.local.json"))
+        self.assertEqual(state, os.path.join("/data", "state.json"))
         # 桌面模式完全不变
         self.assertEqual(qw._serve_paths(args, nas=False, data_dir=""),
                          ("config.example.json", "config.local.json", "state.json"))

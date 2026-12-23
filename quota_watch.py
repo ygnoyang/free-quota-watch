@@ -3660,13 +3660,38 @@ def _make_handler(ctx):
     return LocalHandler
 
 
+def _bind_server(host, port, handler):
+    """绑定并激活 HTTP 服务。
+
+    Windows 上 SO_REUSEADDR 语义与 POSIX 相反：允许重复绑定已被监听的
+    地址:端口，端口占用检测与顺延会失效（两个实例同端口并存）。
+    故 win32 下关掉 allow_reuse_address 并设 SO_EXCLUSIVEADDRUSE，
+    让占用真报错；POSIX 保持原样（快速重启免 TIME_WAIT 卡端口）。
+    """
+    server = http.server.ThreadingHTTPServer(
+        (host, port), handler, bind_and_activate=False)
+    try:
+        if sys.platform == "win32":
+            server.allow_reuse_address = False
+            exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)
+            if exclusive is not None:
+                server.socket.setsockopt(
+                    socket.SOL_SOCKET, exclusive, 1)
+        server.server_bind()
+        server.server_activate()
+    except BaseException:
+        server.server_close()
+        raise
+    return server
+
+
 def create_server(ctx, preferred_port=None, host="127.0.0.1", strict=False):
     """绑定服务。桌面模式端口被占用就向后顺延；strict=True（NAS）则固定端口直接报错。"""
     start = ctx.port if preferred_port is None else preferred_port
     handler = _make_handler(ctx)
     if strict:
         try:
-            server = http.server.ThreadingHTTPServer((host, start), handler)
+            server = _bind_server(host, start, handler)
             return server, server.server_address[1]
         except OSError as exc:
             raise RuntimeError("NAS 端口 %d 被占用，无法启动；请在 NAS 上释放该端口或调整"
@@ -3675,7 +3700,7 @@ def create_server(ctx, preferred_port=None, host="127.0.0.1", strict=False):
     last_error = None
     for candidate in range(start, start + 50):
         try:
-            server = http.server.ThreadingHTTPServer((host, candidate), handler)
+            server = _bind_server(host, candidate, handler)
             return server, server.server_address[1]
         except OSError as exc:
             last_error = exc
