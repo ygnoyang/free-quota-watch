@@ -1,0 +1,19 @@
+# 免费 AI 额度巡检台 · NAS 常开版
+# 普通用户只改一行：把下面 ports 左边的 8766 换成你想在 NAS 上用的端口，
+# 右边的 8766 是容器内固定端口，别动（改了就对不上了）。
+services:
+  quota-watch:
+    build: .
+    image: quota-watch-nas:local
+    container_name: quota-watch
+    restart: unless-stopped
+    ports:
+      # 左边 = NAS 上访问的端口（可改）；右边 = 容器内固定 8766（别改）
+      - "8766:8766"
+    volumes:
+      # 左边 ./data 是 NAS 上的文件夹，配置 / 状态 / 管理员口令哈希都存这里，重建容器不丢
+      - ./data:/data
+    environment:
+      - TZ=Asia/Shanghai
+      - QUOTA_WATCH_NAS=1
+      - QUOTA_WATCH_DATA_DIR=/data

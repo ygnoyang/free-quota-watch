@@ -1,0 +1,30 @@
+[Unit]
+Description=免费 AI 额度巡检台 · NAS 常开模式
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+# ↓↓↓ 只需改下面两行的占位路径 ↓↓↓
+# WorkingDirectory：放 quota_watch.py 的那个文件夹，换成你自己的实际路径
+WorkingDirectory=/opt/quota-watch
+# ExecStart：前半段 python3 路径用 `which python3` 查；--data-dir 指向持久化数据目录，
+# 配置、状态、管理员口令哈希都存那里。把 /opt/quota-watch 换成你的实际路径。
+ExecStart=/usr/bin/python3 /opt/quota-watch/quota_watch.py serve --nas --data-dir /opt/quota-watch/data
+# ↑↑↑ 改完上面两行即可 ↑↑↑
+
+# 非 root 用户运行（更安全）：先建一个专用用户并授权，再保留下面两行。
+#   sudo useradd -r -s /usr/sbin/nologin qwatch
+#   sudo chown -R qwatch:qwatch /opt/quota-watch
+# 如果暂时不想建用户，把下面两行前面加 # 注释掉即以 root 运行（不推荐）。
+User=qwatch
+Group=qwatch
+
+Restart=always
+RestartSec=5
+Environment=TZ=Asia/Shanghai
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

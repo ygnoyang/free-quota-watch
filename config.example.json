@@ -1,0 +1,156 @@
+{
+  "_说明": "示例配置：只含公开规则与官方公开网址，不含任何真实密钥。额度规则以各官方页面为准，请自行核对。不确定的 URL 留空，不编造。真实密钥只放本地 config.local.json（已被 .gitignore 忽略）。",
+  "channels": [
+    {
+      "name": "魔搭 ModelScope",
+      "adapter": "modelscope",
+      "source": "api",
+      "quota": "每日登录可得 200 魔粒；绑定阿里云账号再得 50 魔粒",
+      "reset_rule": "每日登录奖励按自然日重置，每天可领取一次",
+      "expiry": "魔粒有效期及使用范围以 ModelScope 官方页面说明为准",
+      "overage_policy": "未知",
+      "claim_url": "https://www.modelscope.cn",
+      "console_url": "https://www.modelscope.cn"
+    },
+    {
+      "name": "Cloudflare Workers AI",
+      "adapter": "cloudflare",
+      "source": "api",
+      "quota": "每天 10000 Neurons 免费额度",
+      "reset_rule": "每日重置（UTC 日）",
+      "expiry": "免费额度规则以 Cloudflare 官方页面说明为准",
+      "overage_policy": "报错不扣费",
+      "claim_url": "",
+      "console_url": "https://dash.cloudflare.com"
+    },
+    {
+      "name": "商汤 SenseNova",
+      "source": "direct",
+      "quota": "公测期间提供免费额度（具体额度以官方页面为准）",
+      "reset_rule": "免费额度规则以官方页面为准",
+      "expiry": "公测结束时间以官方公告为准",
+      "overage_policy": "未知",
+      "claim_url": "",
+      "console_url": "https://platform.sensenova.cn/"
+    },
+    {
+      "name": "Gemini 免费层",
+      "source": "direct",
+      "quota": "Gemini 提供免费层（额度以官方页面为准）",
+      "reset_rule": "免费层限额以官方页面为准",
+      "expiry": "免费层政策以 Google 官方页面为准",
+      "overage_policy": "未知",
+      "claim_url": "",
+      "console_url": "https://aistudio.google.com/rate-limit"
+    },
+    {
+      "name": "Groq 免费层",
+      "source": "estimate",
+      "quota": "Groq 提供免费层（额度以官方页面为准）",
+      "reset_rule": "免费层限额以官方页面为准",
+      "expiry": "免费层政策以 Groq 官方页面为准",
+      "overage_policy": "未知",
+      "claim_url": "",
+      "console_url": "https://console.groq.com"
+    },
+    {
+      "name": "WorkBuddy / CodeBuddy 签到积分",
+      "source": "direct",
+      "quota": "每日签到领积分（国内版 Buddy 加油站每日 100 积分；数字以官方页面为准）",
+      "reset_rule": "按自然日每日可签到一次；官方曾回复无第 7 天额外奖励活动，预设只写每日 100，数字以官方页面为准",
+      "expiry": "活动规则以 workbuddy.cn 官方页面为准",
+      "overage_policy": "未知",
+      "claim_url": "https://www.workbuddy.cn",
+      "console_url": "https://www.workbuddy.cn",
+      "notes": "规则来源：腾讯云开发者社区实测 2026-12-17、workbuddy.cn llms.txt；仅直达/规则推算，无公开余额接口；以官方页面为准。"
+    },
+    {
+      "name": "AtomCode CodingPlan 免费额度",
+      "source": "direct",
+      "quota": "客户端内 /login 申领免费额度（Lite 30 天、Pro 体验版 7 天；每日限量，额度以官方页面为准）",
+      "reset_rule": "Lite 每日限量 1000 人，Pro 体验版 7 天每日 10:00 限量 100 人；限量以官方页面为准",
+      "expiry": "体验期长度以 atomcode.atomgit.com 官方页面为准",
+      "overage_policy": "未知",
+      "claim_url": "https://atomcode.atomgit.com",
+      "console_url": "https://atomcode.atomgit.com",
+      "notes": "规则来源：官方文档口径、第三方核实 2026-12-13；仅直达，无公开余额接口；以官方页面为准。"
+    },
+    {
+      "name": "七牛云 Conatus 免费 Token",
+      "source": "direct",
+      "quota": "实名认证每日 1 亿 Token；单笔充值 >100 元提升 10 亿（额度以官方活动页为准）",
+      "reset_rule": "每日 00:00 重置；额度用尽报错不扣费",
+      "expiry": "活动至 2026-12-31 23:59 结束，到期后以官方页面为准",
+      "overage_policy": "报错不扣费",
+      "claim_url": "https://www.qiniu.com/ai/free-models/conatus-2026",
+      "console_url": "https://www.qiniu.com/ai/free-models/conatus-2026",
+      "notes": "规则来源：七牛云官方活动页、第三方核实；仅直达（在控制台看剩余额度），无公开余额接口；以官方页面为准。"
+    },
+    {
+      "name": "AMD Token Factory",
+      "source": "direct",
+      "quota": "每日免费额度，按账号而异（数字不写死，以官方页面为准）；免绑卡",
+      "reset_rule": "北京时间 00:00 每日重置；额度按账号而异",
+      "expiry": "活动规则以 developer.amd.com.cn 官方页面为准",
+      "overage_policy": "未知",
+      "claim_url": "https://developer.amd.com.cn",
+      "console_url": "https://developer.amd.com.cn",
+      "notes": "规则来源：官方文档口径、第三方核实 2026-12-08；入口 developer.amd.com.cn Radeon Cloud；仅直达/规则推算，额度数字不写死；以官方页面为准。"
+    }
+  ],
+  "_适配器配置示例": {
+    "_说明": "下面示范四类适配器所需字段。把示例渠道整条复制到上面的 channels 数组即可启用；对应密钥写到 config.local.json 的同名渠道下。base 只填你自己的地址，占位域名不会被真正使用。",
+    "newapi": {
+      "name": "New API（自建网关，示例）",
+      "adapter": "newapi",
+      "source": "api",
+      "base": "https://your-newapi.example.com",
+      "admin_token": "REPLACE_ME",
+      "new_api_user": "REPLACE_ME",
+      "channel_id": "",
+      "channel_name": "",
+      "unit": "站点单位"
+    },
+    "openai": {
+      "name": "OpenAI兼容中转（示例）",
+      "adapter": "openai",
+      "source": "api",
+      "base": "https://your-relay.example.com",
+      "token": "REPLACE_ME"
+    },
+    "cloudflare": {
+      "name": "Cloudflare Workers AI（示例）",
+      "adapter": "cloudflare",
+      "source": "api",
+      "account_id": "REPLACE_ME",
+      "token": "REPLACE_ME"
+    },
+    "modelscope": {
+      "name": "魔搭 ModelScope（示例）",
+      "adapter": "modelscope",
+      "source": "api",
+      "token": "REPLACE_ME"
+    }
+  },
+  "_config_local_示例": {
+    "_说明": "复制本对象为独立的 config.local.json 文件，把占位符换成你的真实值。此文件已被 .gitignore 忽略，绝不要提交或分享。键名（渠道名）要与 channels 里的一致。",
+    "channels": {
+      "魔搭 ModelScope": {
+        "token": "REPLACE_ME_MODELSCOPE_TOKEN"
+      },
+      "Cloudflare Workers AI": {
+        "account_id": "REPLACE_ME_ACCOUNT_ID",
+        "token": "REPLACE_ME_CF_ANALYTICS_READ_TOKEN"
+      },
+      "New API（自建网关，示例）": {
+        "base": "https://your-newapi.example.com",
+        "admin_token": "REPLACE_ME",
+        "new_api_user": "REPLACE_ME"
+      },
+      "OpenAI兼容中转（示例）": {
+        "base": "https://your-relay.example.com",
+        "token": "REPLACE_ME"
+      }
+    }
+  }
+}
